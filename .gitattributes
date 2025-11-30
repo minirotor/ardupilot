@@ -10,3 +10,7 @@
 *.bin binary linguist-generated
 *.elf binary linguist-generated
 *.hex binary linguist-generated
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.cpp text eol=lf
