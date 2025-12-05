@@ -223,6 +223,7 @@ public:
     friend class ModeZigZag;
     friend class ModeAutorotate;
     friend class ModeTurtle;
+    friend class ModeDrawStar;
 
     friend class _AutoTakeoff;
 
@@ -1075,11 +1076,13 @@ private:
 #if MODE_TURTLE_ENABLED
     ModeTurtle mode_turtle;
 #endif
+#if MODE_DRAWSTAR_ENABLED
+     ModeDrawStar mode_DrawStar;
 
     // mode.cpp
     Mode *mode_from_mode_num(const Mode::Number mode);
     void exit_mode(Mode *&old_flightmode, Mode *&new_flightmode);
-
+#endif
 public:
     void failsafe_check();      // failsafe.cpp
 };

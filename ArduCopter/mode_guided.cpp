@@ -145,28 +145,21 @@ bool ModeGuided::do_user_takeoff_start(float takeoff_alt_cm)
         // interpret altitude as alt-above-home
         Location target_loc = copter.current_loc;
         target_loc.set_alt_cm(takeoff_alt_cm, Location::AltFrame::ABOVE_HOME);
-
         // provide target altitude as alt-above-ekf-origin
         if (!target_loc.get_alt_cm(Location::AltFrame::ABOVE_ORIGIN, alt_target_cm)) {
             // this should never happen but we reject the command just in case
             return false;
         }
     }
-
     guided_mode = SubMode::TakeOff;
-
     // initialise yaw
     auto_yaw.set_mode(AutoYaw::Mode::HOLD);
-
     // clear i term when we're taking off
     pos_control->init_z_controller();
-
     // initialise alt for WP_NAVALT_MIN and set completion alt
     auto_takeoff.start(alt_target_cm, alt_target_terrain);
-
     // record takeoff has not completed
     takeoff_complete = false;
-
     return true;
 }
 
@@ -175,10 +168,8 @@ void ModeGuided::wp_control_start()
 {
     // set to position control mode
     guided_mode = SubMode::WP;
-
     // initialise waypoint and spline controller
     wp_nav->wp_and_spline_init();
-
     // initialise wpnav to stopping point
     Vector3f stopping_point;
     wp_nav->get_wp_stopping_point(stopping_point);
@@ -186,11 +177,9 @@ void ModeGuided::wp_control_start()
         // this should never happen because terrain data is not used
         INTERNAL_ERROR(AP_InternalError::error_t::flow_of_control);
     }
-
     // initialise yaw
     auto_yaw.set_mode_to_default(false);
 }
-
 // run guided mode's waypoint navigation controller
 void ModeGuided::wp_control_run()
 {
@@ -200,16 +189,12 @@ void ModeGuided::wp_control_run()
         make_safe_ground_handling(copter.is_tradheli() && motors->get_interlock());
         return;
     }
-
     // set motors to full range
     motors->set_desired_spool_state(AP_Motors::DesiredSpoolState::THROTTLE_UNLIMITED);
-
     // run waypoint controller
     copter.failsafe_terrain_set_status(wp_nav->update_wpnav());
-
     // call z-axis position controller (wpnav should have already updated it's alt target)
     pos_control->update_z_controller();
-
     // call attitude controller with auto yaw
     attitude_control->input_thrust_vector_heading(pos_control->get_thrust_vector(), auto_yaw.get_heading());
 }
@@ -261,7 +246,6 @@ void ModeGuided::velaccel_control_start()
 {
     // set guided_mode to velocity and acceleration controller
     guided_mode = SubMode::VelAccel;
-
     // initialise position controller
     pva_control_start();
 }
@@ -271,7 +255,6 @@ void ModeGuided::posvelaccel_control_start()
 {
     // set guided_mode to position, velocity and acceleration controller
     guided_mode = SubMode::PosVelAccel;
-
     // initialise position controller
     pva_control_start();
 }
@@ -310,16 +293,13 @@ void ModeGuided::angle_control_start()
 {
     // set guided_mode to velocity controller
     guided_mode = SubMode::Angle;
-
     // set vertical speed and acceleration limits
     pos_control->set_max_speed_accel_z(wp_nav->get_default_speed_down(), wp_nav->get_default_speed_up(), wp_nav->get_accel_z());
     pos_control->set_correction_speed_accel_z(wp_nav->get_default_speed_down(), wp_nav->get_default_speed_up(), wp_nav->get_accel_z());
-
     // initialise the vertical position controller
     if (!pos_control->is_active_z()) {
         pos_control->init_z_controller();
     }
-
     // initialise targets
     guided_angle_state.update_time_ms = millis();
     guided_angle_state.attitude_quat.from_euler(Vector3f(0.0, 0.0, attitude_control->get_att_target_euler_rad().z));
@@ -424,7 +404,6 @@ bool ModeGuided::get_wp(Location& destination) const
     case SubMode::PosVelAccel:
         break;
     }
-
     return false;
 }
 
@@ -594,21 +573,17 @@ bool ModeGuided::set_destination_posvelaccel(const Vector3f& destination, const 
         return false;
     }
 #endif
-
     // check we are in position, velocity and acceleration control mode
     if (guided_mode != SubMode::PosVelAccel) {
         posvelaccel_control_start();
     }
-
     // set yaw state
     set_yaw_state(use_yaw, yaw_cd, use_yaw_rate, yaw_rate_cds, relative_yaw);
-
     update_time_ms = millis();
     guided_pos_target_cm = destination.topostype();
     guided_pos_terrain_alt = false;
     guided_vel_target_cms = velocity;
     guided_accel_target_cmss = acceleration;
-
 #if HAL_LOGGING_ENABLED
     // log target
     copter.Log_Write_Guided_Position_Target(guided_mode, guided_pos_target_cm.tofloat(), guided_pos_terrain_alt, guided_vel_target_cms, guided_accel_target_cmss);

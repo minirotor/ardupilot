@@ -685,6 +685,9 @@ public:
     AP_Float pldp_range_finder_maximum_m;
     AP_Float pldp_delay_s;
     AP_Float pldp_descent_speed_ms;
+
+    //self-defined star_WP_radius
+    AP_Float star_radius_cm;
 };
 
 extern const AP_Param::Info        var_info[];

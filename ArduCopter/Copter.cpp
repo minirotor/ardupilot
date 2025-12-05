@@ -697,6 +697,19 @@ void Copter::one_hz_loop()
     }
 #endif
 
+    ////////////////self-defined INFO////////////////////
+    static int8_t alermCounter = 0;
+    const  int8_t alermPeriod  = 20;    //alerm @ 20s
+    if(alermCounter < alermPeriod){
+        alermCounter ++;
+    }else{
+        gcs().send_text(MAV_SEVERITY_CRITICAL, 
+                        "Current Star Radius: %.1fm",
+                        g2.star_radius_cm / 100.0f);
+        alermCounter = 0;   
+    }
+    ////////////////self-defined INFO////////////////////    
+
     if (!motors->armed()) {
         update_using_interlock();
 
